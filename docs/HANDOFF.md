@@ -6,6 +6,37 @@ Repo: https://github.com/prodbykctw-max/will-hill-player-one-game
 Read `docs/GDD.md` for design and `CLAUDE.md` for architecture first. This
 file covers what a fresh session needs that isn't obvious from the code.
 
+## 2026-12-13 — bigger tap areas on the panel controls (branch `design/reel-ux-details-2026-12-13`, not merged, not deployed)
+
+Built off `main` `815571f`, which is what `gh-pages` `8b11474` was deployed from (the live `index.html` and the `main` build both load `assets/index-C9EUBvzM.js`). CSS only, one block at the end of the stylesheet in `index.html` ("TAP AREAS"). Gameplay canvas, touch locks and overscroll locks are untouched.
+
+**What it does.** Controls under 44x44 CSS px at 390x844 (touch) get a transparent extension that belongs to the control (`::before`/`::after`), never further than half the gap to the next control. The rendered pages are pixel-identical: 7 panel states screenshotted before and after with animations off, 0 differing pixels (noise floor between two untouched runs was also 0).
+
+| control | before | hit area after (hit-tested with `elementFromPoint`) |
+|---|---|---|
+| HOW TO PLAY BACK `#btnHowBack` | 322x42 | 322x43 |
+| SETTINGS switches `#sSound` `#sSfx` | 52x24.4 | 53x44.8 |
+| `#sHaptics` | 52x24.8 | 53x45.3 |
+| CREDITS `#btnCredits` | 200x26.4 | 200x31.3 (gap to neighbours is 4.7 and 9.4px) |
+| SETTINGS BACK `#btnBack` | 200x30.8 | 200x45 |
+| TIME OF DAY `#sTod` | 100.6x18.8 | not extended (see below) |
+| agreement checkbox `#fAgree` | 18x18 | 72x33 (checkbox + label zone; row is 12px and 19px from its neighbours) |
+| Privacy Policy link `#btnPrivacyInline` | 79x16.8 | 80x33 |
+| `play without entering` `#btnSkip` | 144x21.6 | 145x34 |
+| `PRIVACY POLICY` `#btnFormInfo` | 126.5x19.6 | 127x37.5 |
+| policy card BACK `#btnPrivacyBack` | 318x35.6 | 319x44.8 |
+
+Name / phone / email fields: input 42px tall, but the wrapping label forwards the tap and is 60px; left alone. Menu, board and SAVE & ENTER were already over 44.
+
+**Not done, and why.**
+- TIME OF DAY: a `<select>` takes no pseudo-element and a tap on its label does not open the picker. Growing the select itself (padding plus negative margin) moved 2,789 painted pixels of the painted value box, so it was dropped. It stays 100x19.
+- CREDITS, the agreement row, the policy link, `play without entering` and `PRIVACY POLICY` cannot reach 44px tall without overlapping a neighbour at the current spacing; they stop at the half-gap. Reaching 44 means moving the neighbours, which changes the layout.
+- iOS: `src/core/haptics.js` gives every button an invisible `<input switch>` as first child and sets `overflow: hidden` on the button. The switch must stay on top (`button > input[data-haptic] { z-index: 1 !important }` keeps it there; `hapticbtn.mjs` fails 3 checks without it) and the clip hides the extensions, so on an iPhone the buttons keep their old hit areas. The extensions apply on Android and desktop touch.
+
+**Checked and left alone.** No `type=password` inputs exist anywhere (grep of `src/` and `index.html`). Every one of the 16 panel buttons has a handler and was pressed in a touch session: none is dead (SAVE with an empty form shows its validation line; SHARE downloads the card). Haptics already exist (`src/core/haptics.js`, setting `#sHaptics`), so no new `vibrate()` calls. `overscroll-behavior: none` on `html, body` is a game canvas lock with its own comment ("a game canvas should never rubber-band"); not touched.
+
+**Harnesses, same verdicts before and after.** `panelnav` 16/16, `entryfit` 72/72, `howpage` 24/24, `optionsmenu` 1 red both times (`the board is empty until the contest is live`: the harness reads a seeded board), `hapticbtn` 25 pass / 1 red both times (`a tap on the PRESS START host still starts the chain`). Dev-server run on Chromium 1243; the headless browser here cannot reach the live worker, and the measuring scripts stubbed every non-localhost request.
+
 ## 2026-09-29 (review) — a code review and performance pass over this month's work
 
 Client: *"Review your own code and do speed and performance tests."* A review

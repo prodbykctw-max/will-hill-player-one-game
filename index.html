@@ -1772,6 +1772,98 @@
       #tJump { width: 78px; height: 78px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
       #tDash { width: 62px; height: 62px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     }
+
+    /* ── TAP AREAS: INVISIBLE, AND THEY MOVE NOTHING ────────────────────
+       Measured at 390x844 with touch on: these controls were under 44x44
+       CSS px. Each now carries a transparent extension that is part of the
+       control itself (a ::before/::after of the button or its label, so a
+       tap on it IS a tap on the control). Nothing here changes layout,
+       colour or paint: the pseudo-elements draw nothing.
+
+       ⚠️ THE RULE FOR HOW FAR EACH ONE GOES: no further than HALF the gap to
+       the next control, so a tap in the dead middle of a gap lands on
+       neither. Where the screen's own spacing is tighter than 44px allows
+       (SETTINGS is three small controls stacked ~5-9px apart; the sign-up
+       card has a link line every ~6px) the target gets as tall as the gap
+       allows and stops, rather than overlapping its neighbour. Moving the
+       neighbours apart would change the painted/laid-out screen, which this
+       pass does not do. Amounts are in the card's own cqw so they scale with
+       the gaps they were measured against; 1cqw is 3.9px on the settings
+       cabinet at 390 wide, 3.59px on the sign-up plate, 3.18px on the policy
+       card. Measured numbers: docs/HANDOFF.md, 2026-12-13.
+
+       ⚠️ `position: relative` on a static button changes no layout, only
+       that its pseudo-element has something to hang from. The cabinet's
+       CREDITS and BACK are already `position: absolute`, so they get none. */
+
+    /* ⚠️ iOS: src/core/haptics.js puts an invisible <input switch> inside each
+       button, as the button's first child, and that switch must be what a
+       thumb lands on (hapticbtn.mjs grades it). A pseudo-element comes after
+       it in paint order, so without this one rule every extension above would
+       sit on top of the switch and eat the haptic. `!important` because the
+       switch carries an inline z-index:0. Also on iOS haptics.js sets
+       `overflow: hidden` on those buttons (to clip the scaled switch), which
+       clips these extensions to nothing there: on an iPhone the buttons keep
+       their old hit areas, the extensions are for Android and desktop touch. */
+    button > input[data-haptic] { z-index: 1 !important; }
+
+    /* SETTINGS (the cabinet): the three switches. Their LABEL is the control
+       the tap is forwarded through, and the strips sit above and below the
+       painted switch only, so a tap on the switch itself still lands on the
+       input exactly as before. */
+    #panelCard.cabinet #pvSettings label.row:has(input[type=checkbox])::before,
+    #panelCard.cabinet #pvSettings label.row:has(input[type=checkbox])::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 2.52cqw;
+    }
+    #panelCard.cabinet #pvSettings label.row:has(input[type=checkbox])::before { bottom: 100%; }
+    #panelCard.cabinet #pvSettings label.row:has(input[type=checkbox])::after { top: 100%; }
+    /* TIME OF DAY is NOT extended. A <select> can have no pseudo-element, a
+       tap on its label only focuses it without opening the picker, and the
+       padding-plus-negative-margin way of growing the select itself moved
+       2,789 painted pixels of his value box (measured, 2026-12-13). Left at
+       its painted size on purpose; see docs/HANDOFF.md 2026-12-13. */
+    #panelCard.cabinet #btnCredits::after,
+    #panelCard.cabinet #btnBack::after {
+      content: ""; position: absolute; left: 0; right: 0;
+    }
+    #panelCard.cabinet #btnCredits::after { top: -0.5cqw; bottom: -1.1cqw; }
+    #panelCard.cabinet #btnBack::after { top: -1.1cqw; bottom: -2.3cqw; }
+
+    /* HOW TO PLAY's BACK: 42px tall, two short. */
+    #btnHowBack { position: relative; }
+    #btnHowBack::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -1.2px; bottom: -1.2px;
+    }
+
+    /* SIGN-UP CARD. The agreement row: the label (and the checkbox's side of
+       it, through ::before) forward to the checkbox; the Privacy Policy link
+       sits above the label's strip with its own, so its taps still open the
+       policy. The three text fields are already 60px tall as targets (the
+       wrapping label forwards to the input), so they are left alone. */
+    #entryLayer #pvForm .agree label { position: relative; }
+    #entryLayer #pvForm .agree label::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -1.7cqw; bottom: -2.7cqw;
+    }
+    #entryLayer #pvForm .agree label::before {
+      content: ""; position: absolute; top: -1.7cqw; bottom: -2.7cqw;
+      left: calc(-1 * (max(18px, 4.6cqw) + 2.2cqw + 3.6cqw)); width: calc(max(18px, 4.6cqw) + 2.2cqw + 3.6cqw);
+    }
+    #entryLayer #pvForm .agree #btnPrivacyInline { position: relative; z-index: 1; }
+    #entryLayer #pvForm .agree #btnPrivacyInline::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -1.7cqw; bottom: -2.7cqw;
+    }
+    #entryLayer #btnSkip, #entryLayer #btnFormInfo { position: relative; }
+    #entryLayer #btnSkip::after, #entryLayer #btnFormInfo::after {
+      content: ""; position: absolute; left: 0; right: 0;
+    }
+    #entryLayer #btnSkip::after { top: -2.7cqw; bottom: -0.6cqw; }
+    #entryLayer #btnFormInfo::after { top: -0.6cqw; bottom: -4.2cqw; }
+
+    /* PRIVACY POLICY CARD's BACK: 35.6px tall, 8.4 short. */
+    #privacyLayer #btnPrivacyBack { position: relative; }
+    #privacyLayer #btnPrivacyBack::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -1.25cqw; bottom: -1.4cqw;
+    }
   </style>
 </head>
 <body>
