@@ -151,46 +151,73 @@ export function createStillScene(ctx, canvas) {
   // viewport y is `innerHeight - inset`. Everything on the canvas below that
   // is unusable, whether it got there from the inset or from the stretch, and
   // no term is counted twice.
+  // ⚠️ 2026-12-14 — TWO DIFFERENT STRIPS, AND ONLY ONE OF THEM IS CAPPED.
+  //
+  // Client, iPhone PWA screenshot + screen recording of the SHOWTIME screen:
+  // a solid #080a0b band from y=793 to the foot of an 852pt screen, and his
+  // RESTART plate cut off exactly at that line. The band is 59pt — the
+  // status-bar/island height, not the 34pt home indicator — and the button
+  // stops dead at its top edge. That photograph settles what the old cap
+  // assumed: the rows of canvas between `innerHeight` and `canvas.height`
+  // were NOT visible screen. WebKit's installed-app view came up 59pt short
+  // (known standalone bug: innerHeight / visualViewport / 100dvh drop by the
+  // top inset — after the keyboard, and on some launches — and stay there),
+  // resize() stretched the canvas to screen.height anyway, and everything
+  // drawn in those 59pt was drawn into nothing.
+  //
+  // So the reserve is now two terms, measured separately:
+  //   hidden    canvas rows below the visible viewport. Never capped — no
+  //             control can live there, however big it is.
+  //   indicator the home-indicator strip, only when the visible view reaches
+  //             the physical foot of the screen (otherwise the indicator sits
+  //             over the dead band, not over us). Capped at 48 as before —
+  //             that cap is what stopped a bad reading shoving PRESS START
+  //             onto the hero's sneakers, and it still applies to this term.
+  // `__safeBottomOverride` keeps its old meaning (the indicator term) so the
+  // existing harness checks still mean what they say;
+  // `__visibleHeightOverride` drives the hidden term from a harness, since
+  // Chromium cannot launch as a home-screen app.
+  function visibleHeight() {
+    if (typeof window.__visibleHeightOverride === 'number') return window.__visibleHeightOverride;
+    const vv = window.visualViewport;
+    let v = window.innerHeight || 0;
+    if (vv && vv.height > 0) v = Math.min(v, vv.height + (vv.offsetTop || 0));
+    return v;
+  }
+  function isStandalone() {
+    if (typeof window.__standaloneOverride === 'boolean') return window.__standaloneOverride;
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+    } catch (_e) { return false; }
+  }
   let footCache = null;
-  let footFor = -1;
+  let footFor = '';
   function reservedBottom(canvasH) {
-    const key = `${window.innerHeight}x${canvasH}`;
+    const visH = visibleHeight();
+    const key = `${visH}x${canvasH}x${window.innerWidth}`;
     if (footFor === key && footCache != null) return footCache;
-    let px = 0;
+    const hidden = Math.max(0, canvasH - visH);
+    let ind = 0;
     try {
       if (typeof window.__safeBottomOverride === 'number') {
-        // Raw unusable strip, so a harness can prove the installed-app path.
-        // Chromium cannot launch as a home-screen app, and "should be fine
-        // now" is not a standard this project accepts twice.
-        px = window.__safeBottomOverride;
+        ind = window.__safeBottomOverride;
       } else {
         const probe = document.createElement('div');
-        probe.style.cssText = 'position:fixed;left:0;width:0;height:0;'
-          + 'bottom:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
+        probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;'
+          + 'height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
         document.body.appendChild(probe);
-        const lineY = probe.getBoundingClientRect().top;
+        ind = probe.getBoundingClientRect().height || 0;
         probe.remove();
-        px = Math.max(0, canvasH - lineY);
       }
-    } catch (_e) { px = 0; }
-    // ⚠️ 48px, NOT A PERCENTAGE. The first version capped at 25% of the canvas
-    // — 233px on a 932 screen, which is no cap at all — and the client's PWA
-    // showed exactly what that costs: about 90px of dead pavement under the
-    // buttons where ~42 was intended, and the whole block shoved up until
-    // PRESS START sat on the hero's sneakers. "The start button cluster on
-    // the home screen seems to be a little too close to his feet."
-    //
-    // The over-measure is this function counting the indicator twice. It
-    // reads `canvasH - (innerHeight - inset)`, which is correct when the
-    // viewport extends UNDER the indicator, and double-counts on a device
-    // where innerHeight already stops at the indicator line — the same sin
-    // this whole round of fixes exists to remove, committed here in the
-    // measurement meant to remove it.
-    //
-    // A real iOS home indicator is 34pt. 48 covers it with margin and turns
-    // anything beyond into what it is: noise. Over-reserving is not free —
-    // it comes straight out of the road the layout has to work in.
-    px = Math.max(0, Math.min(px, 48));
+    } catch (_e) { ind = 0; }
+    ind = Math.max(0, Math.min(ind, 48));
+    // A standalone view that stops short of the physical screen has the
+    // indicator drawn over the dead strip below it. Keep a small margin only.
+    const scrH = window.__screenHeightOverride || (window.screen && window.screen.height) || 0;
+    if (typeof window.__safeBottomOverride !== 'number'
+        && isStandalone() && scrH && visH < scrH - 2) ind = Math.min(ind, 8);
+    const px = hidden + ind;
     footCache = px;
     footFor = key;
     return px;
@@ -207,7 +234,11 @@ export function createStillScene(ctx, canvas) {
     // paths obey — cover crops against the smaller box, contain scales to the
     // smaller box, and everything is offset down past the strip.
     const reserve = safe ? reservedTop() : 0;
-    const availH = Math.max(1, canvas.height - reserve);
+    // The contain path must also stop at the safe line, or a plate that
+    // fits by height puts its bottom row (and any painted control on it)
+    // into the strip nobody can see.
+    const footRes = safe ? reservedBottom(canvas.height) : 0;
+    const availH = Math.max(1, canvas.height - reserve - footRes);
     const contain = Math.min(canvas.width / img.width, availH / img.height);
     // ⚠️ COVER ON BOTH AXES, NOT WIDTH ALONE.
     //
@@ -321,7 +352,15 @@ export function createStillScene(ctx, canvas) {
       // the painting, never one below it. It runs last so it outranks BOTH
       // inset preferences — the client's instruction was "no black space",
       // and an inset that cannot be honoured without opening a gap loses.
-      dy = Math.min(0, Math.max(canvas.height - dh, dy));
+      // ⚠️ 2026-12-14: the floor is the SAFE LINE, not the canvas foot. The
+      // old clamp (`canvas.height - dh`) pulled the plate straight back down
+      // over the nudge above whenever the plate had no crop slack — and the
+      // ending plate was painted to an iPhone's exact ratio, so on his phone
+      // it had none and RESTART went back under the dead strip every time.
+      // A gap is now allowed, but ONLY inside the reserved foot strip — flat
+      // dark, his standing call over stretched edge rows (see draw()) — and
+      // never in visible screen.
+      dy = Math.min(0, Math.max(canvas.height - dh - footReserve, dy));
       return { s, dw, dh, dx: (canvas.width - dw) / 2, dy };
     }
     const slack = (availH - dh) / 2;

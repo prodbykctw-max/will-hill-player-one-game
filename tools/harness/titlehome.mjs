@@ -357,6 +357,12 @@ for (const [name, w, h] of [['15 Pro Max', 430, 932], ['iPhone 15 Pro', 393, 852
 // the canvas is deliberately painted into. Reserving it cost the client ~50px
 // of dead pavement and shoved PRESS START onto the hero's shoes, so
 // reservedBottom caps at 48 and the cap is checked on its own below.
+//
+// ⚠️ 2026-12-14 CORRECTION: the 59 WAS unusable on his phone. His SHOWTIME
+// screenshot shows the installed app's view ending 59pt above the screen foot
+// with RESTART cut at that line. The cap still applies to the indicator term;
+// the rows below the visible viewport are now a separate, uncapped term in
+// reservedBottom(), graded by tools/harness/bottomsafe.mjs.
 console.log('\n  the installed app — nothing under the home indicator');
 for (const reserve of [21, 34, 48]) {
   for (const [name, w, h] of [['iPhone 15 Pro', 393, 852], ['15 Pro Max', 430, 932],

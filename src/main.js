@@ -277,6 +277,50 @@ resize();
 // well past any launch animation. orientationchange re-measures after the
 // rotate settles, for the same reason.
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+// ── HEAL THE SHRUNKEN INSTALLED-APP VIEW (2026-12-14) ───────────────────
+//
+// His SHOWTIME screenshot: a dead 59pt band at the foot of the installed app,
+// exactly the island/status-bar height, with the page clipped at its top edge.
+// That is WebKit's standalone bug: after the software keyboard closes (the
+// contest form is the one place this game raises it) — and on some launches —
+// innerHeight / visualViewport / 100dvh drop by the top inset and stay there
+// for the session. Nothing a stylesheet does reaches past it. What does: flip
+// `display` on a full-height element with a forced reflow in between, which
+// makes WebKit re-measure the view. Runs only in standalone, only when the
+// view is measurably short of the screen, and only on the moments the bug is
+// born (keyboard closing, launch, coming back to the app). When the flip
+// changes nothing, reservedBottom() still keeps every control above the dead
+// strip, so the worst case is the band — never a control cut off.
+function healViewport() {
+  try {
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+    const scrH = (window.screen && window.screen.height) || 0;
+    const scrW = (window.screen && window.screen.width) || 0;
+    if (!standalone || !scrH) return;
+    if (Math.abs(window.innerWidth - scrW) > 2) return;          // portrait, full width only
+    if (scrH - window.innerHeight <= 4) return;                 // not stuck
+    const el = document.documentElement;
+    const prev = el.style.display;
+    el.style.display = 'none';
+    void el.offsetHeight;                                       // synchronous reflow
+    el.style.display = prev;
+    void el.offsetHeight;
+    window.scrollTo(0, 0);
+    resize();
+    setTimeout(resize, 200);
+  } catch (_e) { /* never let a repair attempt break the game */ }
+}
+document.addEventListener('focusout', (e) => {
+  const t = e.target;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) setTimeout(healViewport, 160);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') setTimeout(healViewport, 250);
+});
+window.addEventListener('pageshow', () => setTimeout(healViewport, 250));
+setTimeout(healViewport, 1300);
 setTimeout(resize, 300);
 setTimeout(resize, 1200);
 setTimeout(resize, 3000);
@@ -2677,7 +2721,9 @@ function draw() {
       const bw = Math.min(110, canvas.width * 0.3);
       const bh = 38;
       const bx = canvas.width - bw - 16;
-      const by = canvas.height - bh - 20;
+      // Above the safe line, not the canvas foot — the canvas can run past
+      // the visible screen in the installed app (see reservedBottom).
+      const by = canvas.height - still.reservedBottom(canvas.height) - bh - 20;
       drawButtonPlate(bx, by, bw, bh, 'SKIP', 15);
       screenButtons.push({ x: bx, y: by, w: bw, h: bh,
         action: finishCredits, label: 'SKIP' });
