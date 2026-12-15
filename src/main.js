@@ -278,49 +278,10 @@ resize();
 // rotate settles, for the same reason.
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 
-// ── HEAL THE SHRUNKEN INSTALLED-APP VIEW (2026-12-14) ───────────────────
-//
-// His SHOWTIME screenshot: a dead 59pt band at the foot of the installed app,
-// exactly the island/status-bar height, with the page clipped at its top edge.
-// That is WebKit's standalone bug: after the software keyboard closes (the
-// contest form is the one place this game raises it) — and on some launches —
-// innerHeight / visualViewport / 100dvh drop by the top inset and stay there
-// for the session. Nothing a stylesheet does reaches past it. What does: flip
-// `display` on a full-height element with a forced reflow in between, which
-// makes WebKit re-measure the view. Runs only in standalone, only when the
-// view is measurably short of the screen, and only on the moments the bug is
-// born (keyboard closing, launch, coming back to the app). When the flip
-// changes nothing, reservedBottom() still keeps every control above the dead
-// strip, so the worst case is the band — never a control cut off.
-function healViewport() {
-  try {
-    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-      || window.navigator.standalone === true;
-    const scrH = (window.screen && window.screen.height) || 0;
-    const scrW = (window.screen && window.screen.width) || 0;
-    if (!standalone || !scrH) return;
-    if (Math.abs(window.innerWidth - scrW) > 2) return;          // portrait, full width only
-    if (scrH - window.innerHeight <= 4) return;                 // not stuck
-    const el = document.documentElement;
-    const prev = el.style.display;
-    el.style.display = 'none';
-    void el.offsetHeight;                                       // synchronous reflow
-    el.style.display = prev;
-    void el.offsetHeight;
-    window.scrollTo(0, 0);
-    resize();
-    setTimeout(resize, 200);
-  } catch (_e) { /* never let a repair attempt break the game */ }
-}
-document.addEventListener('focusout', (e) => {
-  const t = e.target;
-  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) setTimeout(healViewport, 160);
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') setTimeout(healViewport, 250);
-});
-window.addEventListener('pageshow', () => setTimeout(healViewport, 250));
-setTimeout(healViewport, 1300);
+// (2026-12-14's healViewport() display-flip lived here. Removed 2026-12-15:
+// it was on his phone for a day and the band stayed, and others have measured
+// that scrollTo / focus / blur / resize never regrow the view. The real fix is
+// the standalone root height in index.html; reservedBottom() stays as the net.)
 setTimeout(resize, 300);
 setTimeout(resize, 1200);
 setTimeout(resize, 3000);
