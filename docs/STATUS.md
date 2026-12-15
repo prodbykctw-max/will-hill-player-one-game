@@ -25,6 +25,22 @@ proposed, everything not done, everything undone, everything on hold.
   live check is by bundle hash and content.)
 
 
+## 2026-12-15 — the dead band itself: root-caused, root sized to 100vh in the installed app
+
+The 12-14 fix kept every button above the band, but the band stayed (client
+screenshots: title, gameplay at 0m, both with #080a0b from 793pt to 852pt).
+12-14's `healViewport()` display-flip did nothing on his phone and is removed.
+Cause: WebKit bug 301108. An installed app with viewport-fit=cover +
+black-translucent starts with its layout viewport 59pt (status-bar height)
+short; rotating regrows it, and our manifest locks portrait, so it never
+regrew. CREASE, Store Dash, A Time and Lala Luna Land do not show it (client).
+Fix: `@media (display-mode: standalone), (display-mode: fullscreen)` sizes
+`html, body` and `#game` to `100vh` (the large viewport = full screen), which
+is the documented way to make the view grow on launch (about a second, then a
+`resize` event). The Safari tab is unchanged. `reservedBottom()` stays as the
+net for the first second and for any iOS build where it does not regrow.
+Not yet confirmed on his phone.
+
 ## 2026-12-14 — RESTART cut off at the bottom of the installed app: actually fixed this time
 
 Client, iPhone PWA screenshot + 91 s screen recording of SHOWTIME: a solid

@@ -175,6 +175,32 @@
       height: calc(100dvh + env(safe-area-inset-bottom, 0px));
     }
 
+    /* ⚠️ 2026-12-15 — THE INSTALLED APP'S DEAD BAND, ACTUALLY ROOT-CAUSED.
+       Client's home-screen screenshots (title, gameplay, SHOWTIME): a solid
+       #080a0b band from 793pt to the foot of an 852pt screen, every launch.
+       That is WebKit bug 301108 (iOS 26; also seen on 18.x): an installed app
+       with viewport-fit=cover + black-translucent starts with its layout
+       viewport one status-bar height (59pt) short. innerHeight, 100dvh, 100%
+       and position:fixed all stop at 793, and anything laid out with
+       screen.height past that line is CUT OFF — which is what resize()'s
+       old stretch did to RESTART. Rotating to landscape and back regrows
+       the view; with the portrait lock in our manifest that never happens,
+       so the band stayed for the whole session.
+       What regrows it on launch is the ROOT being sized to 100vh (= the
+       large viewport, the full screen) in the installed app only. Not
+       100lvh on a child, not scrollTo / focus / blur / a fake resize — those
+       were all tried and measured by others and change nothing. The view
+       then grows within about a second and fires `resize`, which resize()
+       already listens for. The Safari tab keeps height: 100% (vh there
+       would push OPTIONS/MUSIC under the toolbar again).
+       The canvas follows the root here so it never runs past the screen
+       once the view has grown (calc(100dvh + inset) would overshoot by the
+       34pt indicator inset). */
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body { height: 100vh; }
+      #game { height: 100vh; }
+    }
+
     /* ── ON-SCREEN CONTROLS ───────────────────────────────────────────
        Hidden by default and switched on by src/core/input.js only when a
        touch device is detected, so desktop keeps a clean frame. Laid out
