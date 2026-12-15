@@ -24,6 +24,39 @@ proposed, everything not done, everything undone, everything on hold.
   cannot load the live site through its egress proxy's certificate, so the
   live check is by bundle hash and content.)
 
+
+## 2026-12-14 — RESTART cut off at the bottom of the installed app: actually fixed this time
+
+Client, iPhone PWA screenshot + 91 s screen recording of SHOWTIME: a solid
+#080a0b band from y=793 to the foot of an 852pt screen for the whole
+recording, and the RESTART plate cut at the band's top edge. *"The restart
+button has been hitting this whole time."*
+
+**Cause.** The band is 59pt, the island/status-bar height, not the 34pt
+home indicator. The installed app's view came up 59pt short of the screen
+(WebKit standalone bug: innerHeight / visualViewport / 100dvh drop by the
+top inset, e.g. after the keyboard closes, and stay there). resize()
+stretched the canvas to screen.height anyway, and `reservedBottom()` capped
+the unusable strip at 48px on the theory that `canvasH - innerHeight` was
+visible screen. The screenshot proves it was not. On top of that, `fit()`'s
+final clamp pulled the ending plate back down to the canvas foot whenever
+the plate had no crop slack, and this plate has none on an iPhone. The
+September entry below admitted the fix was "close to a no-op on that exact
+shape" and was never checked on his phone.
+
+**Fix.** `reservedBottom()` is two terms: rows below the visible viewport
+(uncapped) plus the home indicator (capped at 48, and only when the view
+reaches the physical foot). `fit()` clamps to the safe line, not the canvas
+foot (a gap is allowed only inside the hidden strip; it stays flat dark).
+Credits SKIP sits above the safe line. `healViewport()` in main.js flips
+`display` on <html> with a forced reflow after an input loses focus, on
+launch and on return to the app, which makes WebKit re-measure the view.
+`tools/harness/bottomsafe.mjs` grades RESTART, SKIP and every title control
+against the visible line in 7 shells (2 stuck, 2 healthy PWA, Safari, SE,
+Android). It FAILS on the old code (RESTART 21px under the line, as in his
+screenshot) and passes on the fix. WebKit run: the stuck iPhone shell
+passes. Not yet confirmed on his own phone.
+
 ---
 
 ## ⚠️ Read this before touching anything
