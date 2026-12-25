@@ -112,6 +112,9 @@
   }
   </script>
   <style>
+@font-face{font-family:'KCTW Pixel';src:url(data:font/woff2;base64,d09GMgABAAAAAAOcAAoAAAAACCQAAANRAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAhBYKhkyFNAE2AiQDHgseAAQgBWkHgQobtAYgngV240sTIsfQONtYK0FbQSS8g//Htd5z87L0MpP/i7CQli2xMEB6SZZYaVKmNQZBdW1Jj//9uP4sEaIqQwQUqXfferoc+s6Wwq8UPojbFoMxmqzxnNf0NEQF4eH/5l+g5kBKIMBI34loT6EE/7bv/7Ofq/9O39neNoicjidCtBq+WwNvYlYCZwlLwTxC5XRKJhVTrS09wWxjxeRF+K6YLQQCCZGseSUvXoCTl0JfNI3N5i6o63AApe145qc3Y0iEf9UnIq8AO9hOpN0X/bQ/Dn+lKFVpSleGMpWlbOUo105759+dn5/6N0Dty9Co7/wj8Lf4NjwMfFlxXzRlzIghwwb16tYJ4EMCBMAAP5lZC3484XSSbLd9wqmpOgM6BlMboC9ABO6nhLg/EIn7I+E8/BE9LgXR4lIpKho0MHT5DkN+wIQJbSz5BRs2RBz5A1fuSnfqiOgARt6EBQtd2Hk7eQAi8c4n4bzzQ4h/QtT8U52o0H//yaAGIAOwGVgGbQedAgBEAECJF+rRsNpY7tZsHsW43qlWu6sSJa6kSrVEGzT5WI6kH7MlicudBLLuTVkyrLbKj5a12fSnqUdvxRTkU30ZOle3EmMhGRyjllUbg4TxcdWpHw2Sq0vm67PckmqSUqg2ofwkz12yikQFh3Qo+HRNJ6LratJBis/8BD51jjPN+s0ZKc/gGfzbJbMqo6tDljpx2M/NnQLDfg09zz/oskudLB7j8Vq3nz8bB7PE82atblqPyD5ijP75UMqUaHK7powh6j/yCw4YUbEedz8iHQnParO5fH06Ek6daUuF91MfGhBPJjkNXnBk+8evIM4sz5dR5MjMx2BvJ79/v5VVroar5R/J/ElHq5VSZYgfuQxxZe2JkbmU9ZdLC8ks5w2VTeXzAIAAwe/h1se6Y++u2QLAr4s/k7yv3/y3J2aAEQAQ3CLNBYHo10FAZ8pI4Gjl3QIgMyIACN3pGjmAALIO3g50cAzFHmI1K9TNgUyJPNnCfwBoH6v7HyCChywFDJyjzZw6PdLUaTKhR5khQroPZVCQKaqltjrqqqcrM8mtp44tfuyEkrtqUhwK2V52ktQkzz1H8rx/QnJzPBnVxbfnNSa+d304fe3euC57xQUA) format('woff2');font-weight:100 900;unicode-range:U+2190,U+2192,U+21BA,U+21BB,U+23F8,U+25B2,U+25B4,U+25B6,U+25B8,U+25BA,U+25BC,U+25BE,U+25C0,U+25C2,U+25C4,U+2713,U+2714,U+2715,U+2716,U+2717,U+27F2,U+27F3,U+27F6,U+E100,U+E101,U+1F50A}
+.px{font-family:'KCTW Pixel',sans-serif;font-style:normal;pointer-events:none}
+
     html, body {
       /* ⚠️ THIS COLOUR IS THE PAINTING'S OWN BOTTOM EDGE, MEASURED.
          The bottom 24 rows of title-portrait.webp average RGB (8,10,11); the
@@ -1829,8 +1832,8 @@
     padding-left: env(safe-area-inset-left, 0px);"></div>
 
   <div id="touch" aria-hidden="true">
-    <div class="pad move" id="tL" data-act="left">◀</div>
-    <div class="pad move" id="tR" data-act="right">▶</div>
+    <div class="pad move" id="tL" data-act="left"><i class="px">◀</i></div>
+    <div class="pad move" id="tR" data-act="right"><i class="px">▶</i></div>
     <div class="pad" id="tDash" data-act="dash">DASH</div>
     <div class="pad" id="tJump" data-act="jump">JUMP</div>
   </div>
@@ -1909,7 +1912,7 @@
                how to play at all; leading with the controls is the one thing
                Jandé's page does that this one never has. -->
           <li>
-            <span class="howKey"><span class="howPad move">◀</span><span class="howPad move">▶</span></span>
+            <span class="howKey"><span class="howPad move"><i class="px">◀</i></span><span class="howPad move"><i class="px">▶</i></span></span>
             <span class="howTxt">Move</span>
           </li>
           <li>
@@ -1927,29 +1930,29 @@
           </li>
           <li>
             <span class="howPair">
-              <figure><img class="howShot" data-shot="pothole-bad" alt="Stepping into a pothole" /><span aria-hidden="true" class="mark bad">✕</span></figure>
-              <figure><img class="howShot" data-shot="pothole-good" alt="Jumping the pothole" /><span aria-hidden="true" class="mark good">✓</span></figure>
+              <figure><img class="howShot" data-shot="pothole-bad" alt="Stepping into a pothole" /><span aria-hidden="true" class="mark bad"><i class="px">✕</i></span></figure>
+              <figure><img class="howShot" data-shot="pothole-good" alt="Jumping the pothole" /><span aria-hidden="true" class="mark good"><i class="px">✓</i></span></figure>
             </span>
             <span class="howTxt"><b>POTHOLE</b>Jump it.</span>
           </li>
           <li>
             <span class="howPair">
-              <figure><img class="howShot" data-shot="manhole-bad" alt="Falling into an open manhole" /><span aria-hidden="true" class="mark bad">✕</span></figure>
-              <figure><img class="howShot" data-shot="manhole-good" alt="Jumping the manhole" /><span aria-hidden="true" class="mark good">✓</span></figure>
+              <figure><img class="howShot" data-shot="manhole-bad" alt="Falling into an open manhole" /><span aria-hidden="true" class="mark bad"><i class="px">✕</i></span></figure>
+              <figure><img class="howShot" data-shot="manhole-good" alt="Jumping the manhole" /><span aria-hidden="true" class="mark good"><i class="px">✓</i></span></figure>
             </span>
             <span class="howTxt"><b>MANHOLE</b>Jump it.</span>
           </li>
           <li>
             <span class="howPair">
-              <figure><img class="howShot" data-shot="ninja-bad" alt="Walking into a street ninja" /><span aria-hidden="true" class="mark bad">✕</span></figure>
-              <figure><img class="howShot" data-shot="ninja-good" alt="Landing on the ninja's head" /><span aria-hidden="true" class="mark good">✓</span></figure>
+              <figure><img class="howShot" data-shot="ninja-bad" alt="Walking into a street ninja" /><span aria-hidden="true" class="mark bad"><i class="px">✕</i></span></figure>
+              <figure><img class="howShot" data-shot="ninja-good" alt="Landing on the ninja's head" /><span aria-hidden="true" class="mark good"><i class="px">✓</i></span></figure>
             </span>
             <span class="howTxt"><b>NINJA</b>Jump on him. +$50</span>
           </li>
           <li>
             <span class="howPair">
-              <figure><img class="howShot" data-shot="champagne-bad" alt="Running past the champagne" /><span aria-hidden="true" class="mark bad">✕</span></figure>
-              <figure><img class="howShot" data-shot="champagne-good" alt="Grabbing the champagne" /><span aria-hidden="true" class="mark good">✓</span></figure>
+              <figure><img class="howShot" data-shot="champagne-bad" alt="Running past the champagne" /><span aria-hidden="true" class="mark bad"><i class="px">✕</i></span></figure>
+              <figure><img class="howShot" data-shot="champagne-good" alt="Grabbing the champagne" /><span aria-hidden="true" class="mark good"><i class="px">✓</i></span></figure>
             </span>
             <span class="howTxt"><b>CHAMPAGNE</b>Double money, 9 seconds.</span>
           </li>
