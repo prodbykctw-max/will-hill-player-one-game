@@ -225,7 +225,7 @@
       position: fixed; z-index: 10;
       box-sizing: border-box;   /* so the widths below ARE the hit widths */
       display: flex; align-items: center; justify-content: center;
-      font: 700 15px/1 system-ui, sans-serif; letter-spacing: 0.06em;
+      font: 700 15px/1 system-ui, sans-serif; letter-spacing: .02em;
       color: rgba(255,255,255,0.82);
       background: rgba(18,14,28,0.42);
       border: 2px solid rgba(255,214,110,0.34);
@@ -483,7 +483,7 @@
     }
     #panelTitle {
       margin: 0 0 12px; font: 800 20px/1 system-ui, sans-serif;
-      letter-spacing: 0.08em; color: #ffd66e;
+      letter-spacing: .02em; color: #ffd66e;
     }
     #panelTitle[hidden] { display: none; }
 
@@ -673,7 +673,7 @@
       display: flex; align-items: center; justify-content: center;
       color: rgba(242,234,216,0.82);
       font: 700 max(10px, 2.8cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.08em;
+      letter-spacing: .02em;
       background: linear-gradient(180deg, rgba(255,214,110,0.08),
                                           rgba(255,214,110,0.02));
       border: 1px solid rgba(255,214,110,0.32);
@@ -906,7 +906,7 @@
     }
     #entryLayer .kick {
       font: 700 max(10px, 2.8cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.42em; text-indent: 0.42em;   /* recentre the tracking */
+      letter-spacing: .03em; text-indent: .03em;   /* recentre the tracking */
       color: rgba(240,180,74,0.85);
       text-transform: uppercase;
       /* Letterpress, like the rest of the card's type — see the label note. */
@@ -925,7 +925,7 @@
     #entryLayer #pvForm label {
       display: block; margin: 3.4cqw 0 0;
       font: 700 max(11px, 3.2cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.07em;
+      letter-spacing: .02em;
       color: #f2ead8; text-align: left;
       /* ── THE TYPE GETS DEPTH TOO — client: "all of the text in forms and
          fields, let's try to give them all some depth", pointing at Luber,
@@ -1059,7 +1059,7 @@
                                           #f0a83a 62%, #c77f1f 100%);
       color: #3a2405;
       font: 800 max(15px, 4.3cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.14em; text-indent: 0.14em;
+      letter-spacing: .03em; text-indent: .03em;
       box-shadow: 0 4px 0 rgba(94,58,10,0.9), 0 9px 18px rgba(0,0,0,0.5),
                   inset 0 1px 0 rgba(255,255,255,0.65);
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -1090,7 +1090,7 @@
     #entryLayer #btnFormInfo {
       margin-top: 1.6cqw;
       font: 700 max(11px, 2.9cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.12em; text-indent: 0.12em;
+      letter-spacing: .03em; text-indent: .03em;
       color: rgba(240,180,74,0.7);
       text-shadow: 0 1px 0 rgba(0,0,0,0.55);
     }
@@ -1131,7 +1131,7 @@
     }
     #privacyCard .kick {
       font: 700 max(10px, 2.8cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.42em; text-indent: 0.42em;
+      letter-spacing: .03em; text-indent: .03em;
       color: rgba(240,180,74,0.85); text-transform: uppercase;
       text-shadow: 0 1px 0 rgba(0,0,0,0.55);
     }
@@ -1163,7 +1163,7 @@
                                           #f0a83a 62%, #c77f1f 100%);
       color: #3a2405;
       font: 800 max(14px, 4cqw)/1 system-ui, sans-serif;
-      letter-spacing: 0.14em; text-indent: 0.14em;
+      letter-spacing: .03em; text-indent: .03em;
       box-shadow: 0 4px 0 rgba(94,58,10,0.9), 0 9px 18px rgba(0,0,0,0.5),
                   inset 0 1px 0 rgba(255,255,255,0.65);
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -1358,7 +1358,7 @@
     #lbActions .btn.card {
       flex: 1; margin: 0; padding: 0;
       display: flex; align-items: center; justify-content: center;
-      font: 800 3.8cqw/1 system-ui, sans-serif; letter-spacing: 0.06em;
+      font: 800 3.8cqw/1 system-ui, sans-serif; letter-spacing: .02em;
       color: #f7f1e2;
       background: linear-gradient(180deg, #201c2c 0%, #16131f 60%);
       border: 0.54cqw solid rgba(255,214,110,0.75); border-radius: 2.17cqw;
@@ -1462,7 +1462,7 @@
     }
     #howList .howPad {
       display: flex; align-items: center; justify-content: center;
-      font: 700 15px/1 system-ui, sans-serif; letter-spacing: 0.06em;
+      font: 700 15px/1 system-ui, sans-serif; letter-spacing: .02em;
       color: rgba(255,255,255,0.82);
       border: 2px solid rgba(255,214,110,0.34);
       background:
@@ -1522,7 +1522,7 @@
     }
     #howList .howTxt b {
       display: block; font: 800 12px/1.25 system-ui, sans-serif;
-      letter-spacing: 0.06em; color: #ffd66e;
+      letter-spacing: .02em; color: #ffd66e;
     }
     /* ⚠️ A SHORT SCREEN SHRINKS THE PICTURES, NEVER THE PAGE. Measured at
        320x568 the list overran the panel by 47px and started scrolling, which
@@ -1549,7 +1549,7 @@
     #panel .err { margin: 8px 0 0; font-size: 13px; color: #ff8f7a; }
     #panel label {
       display: block; margin: 12px 0 0;
-      font: 700 12px/1 system-ui, sans-serif; letter-spacing: 0.07em;
+      font: 700 12px/1 system-ui, sans-serif; letter-spacing: .02em;
       color: rgba(242,234,216,0.75);
       /* The same letterpress the sign-up card's labels wear. */
       text-shadow: 0 1px 0 rgba(0,0,0,0.55);
@@ -1629,7 +1629,7 @@
        wells — see the sign-up card); raised is for things you push. */
     #panel .btn {
       display: block; width: 100%; margin-top: 12px; padding: 13px;
-      font: 800 14px/1 system-ui, sans-serif; letter-spacing: 0.08em;
+      font: 800 14px/1 system-ui, sans-serif; letter-spacing: .02em;
       color: #1a1408;
       background: linear-gradient(180deg, #ffe9a8 0%, #ffd66e 45%, #f0b03f 100%);
       border: 0; border-radius: 10px; cursor: pointer;
@@ -1756,7 +1756,7 @@
          someone stuck on top. Mono with wide tracking is the closest thing
          available without shipping a font file. */
       font: 700 4.35cqw/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-      letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+      letter-spacing: .02em; font-variant-numeric: tabular-nums;
       color: #cfcabf; text-shadow: 0 0.27cqw 0 rgba(0,0,0,0.55);
     }
     #board li .r { position: absolute; left: 9.465%; }
@@ -1771,7 +1771,7 @@
       position: absolute; left: 0; right: 0; top: 82.742%; height: 5.65cqw;
       display: flex; align-items: center;
       font: 700 4.78cqw/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-      letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+      letter-spacing: .02em; font-variant-numeric: tabular-nums;
       color: #f0b429; text-shadow: 0 0.27cqw 0 rgba(0,0,0,0.55);
     }
     /* display:flex above beats the hidden attribute, so a failed load left
