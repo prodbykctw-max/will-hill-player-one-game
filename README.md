@@ -77,3 +77,6 @@ The Workers deploy separately: `tools/deploy_backend.sh` (or `.ps1`) migrates D1
 ## Character asset pipeline
 
 Will Hill's sprite chain: character reference render → Tripo3D (3D render source) → autosprite.io (2D spritesheet export). Details and the current animation in/out-of-scope split are in `docs/GDD.md` under "Character asset pipeline". The raw per-animation sheets are committed under `assets/raw-sprites/`; `tools/compose_player_sheet.py` and `tools/compose_enemy_sheet.py` pack them into the game-ready sheets in `src/assets/sprites/`.
+
+## Phones, both ways round
+`public/fullscreen.js` is the same file in every game: the "Swipe up for full screen" screen when an iPhone is sideways and Safari is showing its bars (Android gets a tap for full screen), and the guard that stops a held finger opening menus or selecting text. Change it in one game, copy it to all. Test it on a computer with `?bars=iphone` in a short, wide window.

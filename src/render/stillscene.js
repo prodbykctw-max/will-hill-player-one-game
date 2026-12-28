@@ -20,6 +20,9 @@
 // One gust field, shared with render/backdrop.js's foliage pass. Two sines at
 // different rates under a slow squared envelope: the envelope is what makes
 // it come in waves instead of running at a constant amplitude.
+/** A phone held sideways: wide, and too short to stack anything on the art. */
+export const lyingDown = (c) => c.width > c.height * 1.25 && c.height <= 560;
+
 export function gustAt(t, x, freq) {
   const env = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(t * 0.0062 + x * 0.0007 * freq), 2);
   return env * (Math.sin(t * 0.030 + x * 0.0013 * freq) + 0.40 * Math.sin(t * 0.071 + x * 0.0032 * freq));
@@ -234,6 +237,14 @@ export function createStillScene(ctx, canvas) {
     // paths obey — cover crops against the smaller box, contain scales to the
     // smaller box, and everything is offset down past the strip.
     const reserve = safe ? reservedTop() : 0;
+    // A phone on its side: the plate takes the full height down the left and
+    // the controls go beside it (homeLayout in title.js) instead of over it.
+    // Only the rows inside `safe` are kept, so it is as big as it can be.
+    if (safe && safe.beside && lyingDown(canvas)) {
+      const top = safe.top - 50, s = canvas.height / (safe.bottom - top);   // 50 rows of sky over his name
+      return { s, dw: img.width * s, dh: img.height * s,
+        dx: canvas.width * 0.29 - img.width * s / 2, dy: -top * s };
+    }
     // The contain path must also stop at the safe line, or a plate that
     // fits by height puts its bottom row (and any painted control on it)
     // into the strip nobody can see.
