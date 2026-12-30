@@ -46,6 +46,7 @@
 // unused, so the import itself had to go for the 541 KB to leave the build.
 // The same painting with the title lettering lifted out and the sky closed
 // behind it — the intro's first beat. tools/cut_title_bare.py.
+import { lyingDown } from './stillscene.js';
 import titleBare from '../assets/backgrounds/title-portrait-bare.webp';
 // The same plate with his painted OPTIONS painted out — the word is a drawn
 // control now and two of them would show. tools/cut_title_options_out.py.
@@ -266,7 +267,7 @@ export const TITLE_ZOOM = 1;
 // 350 rows would have had to eat 185 rows of his name and fell back to black
 // bars instead — which is the thing the client kept photographing. Split
 // across both ends, 350 fits inside 373. See the table in stillscene.fit.
-export const TITLE_SAFE = { top: 165, bottom: 1635 };
+export const TITLE_SAFE = { top: 165, bottom: 1635, beside: true };
 export const TITLE_BIAS = 0;
 // In the painting's own rows: below PRESS START, which ends on row 907. Row
 // 950 used to be the top of OPTIONS; the word has since been lifted out and
@@ -949,6 +950,21 @@ export function createTitle(ctx, canvas, still) {
   function homeLayout(box) {
     if (!box) return null;
     const W = canvas.width;
+    // On its side there is no road to stack the block on: 340px of height is
+    // his whole painting. The same block, same order, in a column beside it.
+    if (lyingDown(canvas)) {
+      const inset = Math.max(28, W * 0.06), x = Math.round(W * 0.5), w = W - inset - x;
+      const pw = Math.min(300, w * 0.8), ph = pw * PROMPT_SPRITE.h / PROMPT_SPRITE.w;
+      const bh = 54, rh = 50, g = 14, top = Math.round((canvas.height - (ph + 30 + bh + g + rh)) / 2);
+      const by = top + ph + 30, ry = by + bh + g, ow = Math.round((w - g) * 0.5);
+      return {
+        prompt: { x: Math.round(x + (w - pw) / 2), y: top, w: pw, h: ph },
+        banner: { x, y: by, w, h: bh },
+        options: { x, y: ry, w: ow, h: rh },
+        music: { x: x + ow + g, y: ry, w: w - g - ow, h: rh },
+        rows: 2,
+      };
+    }
     // ⚠️ NOT canvas.height. The canvas deliberately runs BELOW the usable
     // screen in the installed app — #game is
     // `calc(100dvh + env(safe-area-inset-bottom))` and resize() stretches it
