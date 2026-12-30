@@ -34,6 +34,14 @@ If a reader explicitly asks about any of these, that's a different, direct quest
 
 **NEVER `git add -A` on the `gh-pages` deploy branch.** A past project in this workspace (`once-upon-a-time` / Jandé) leaked real reference photos and an account cache onto a public branch this exact way; its history had to be purged via an orphan force-push. `tools/deploy.sh` stages explicit paths only and rebuilds `gh-pages` as a fresh orphan every run — don't bypass it with a manual `git add -A` + push.
 
+## Reuse before you build
+
+Before building a new system, look for an existing one we can reuse or extend.
+
+1. Search this repo first, including its other branches (`git fetch origin`, then `git grep`).
+2. Then check the owner's other repos. Many of them already have the same kinds of parts: full screen handling, page transitions, leaderboards, rate limits, offline support, 3D people, cars and film finish.
+3. If something close exists, extend it. Build new only when nothing fits, and say in the pull request what you found and why it did not fit.
+
 ## Architecture
 
 - **Modular `src/` + Vite build**, not a single hand-maintained HTML file. Chosen specifically to avoid the dead-parked-experiment drift that accumulated in the Jandé repo (a Phaser+Vite scaffold and two Godot projects sat unused alongside its real single-file source). One source tree, one build target (`dist/`).
